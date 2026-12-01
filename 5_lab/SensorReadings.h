@@ -14,7 +14,37 @@ class SensorReadings
 private:
     T readings[WindowSize];
 
+public:
+    T getReading(std::size_t index) const
+    {
+        return readings[index];
+    }
+
 };
+
+template <typename T, std::size_t WindowSize>
+double computeMovingAverage(const SensorReadings<T, WindowSize>& sensor)
+{
+    double sum = 0;
+
+    for (std::size_t i = 0; i < WindowSize; i++)
+    {
+        sum += sensor.getReading(i);
+    }
+
+    return sum / WindowSize;
+}
+
+template <typename T, std::size_t WindowSize>
+void printReadings(const SensorReadings<T, WindowSize>& sensor)
+{
+    for (std::size_t i = 0; i < WindowSize; i++)
+    {
+        std::cout << sensor.getReading(i) << " ";
+    }
+
+    std::cout << std::endl;
+}
 
 // специализация bool
 template <size_t WindowSize>

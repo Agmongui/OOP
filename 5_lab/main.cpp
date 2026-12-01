@@ -17,5 +17,7 @@ int main()
     // Ошибка
     // SensorReadings<string, 5> test;
 
+    printReadings(temperature);
+
     return 0;
 }
