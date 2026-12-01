@@ -1,21 +1,14 @@
 #include <iostream>
 #include "SensorReadings.h"
 
-int main() 
+int main()
 {
-    system("chcp 65001 > nul");
-    SensorReadings<int> temperature(25);
-    SensorReadings<double> humidity(65.5);
-    SensorReadings<float> pressure(101.3f);
+    SensorReadings<float, 5> temperature;
+    SensorReadings<int, 10> pressure;
+    SensorReadings<double, 20> humidity;
 
-    std::cout << "Температура: "
-              << temperature.getReading() << std::endl;
-
-    std::cout << "Влажность: "
-              << humidity.getReading() << std::endl;
-
-    std::cout << "Давление: "
-              << pressure.getReading() << std::endl;
+    // Датчик движения
+    SensorReadings<bool, 8> motionSensor;
 
     return 0;
 }

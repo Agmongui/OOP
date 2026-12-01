@@ -1,29 +1,26 @@
-#ifndef SENSOR_READINGS_H
-#define SENSOR_READINGS_H
+#ifndef SENSORREADINGS_H
+#define SENSORREADINGS_H
 
 #include <iostream>
+#include <cstddef>
 
-template <typename T>
-class SensorReadings 
+using namespace std;
+
+template <typename T, size_t WindowSize>
+class SensorReadings
 {
 private:
-    T reading;
+    T readings[WindowSize];
 
-public:
-    SensorReadings(T value) 
-    {
-        reading = value;
-    }
+};
 
-    T getReading() const 
-    {
-        return reading;
-    }
+// специализация bool
+template <size_t WindowSize>
+class SensorReadings<bool, WindowSize>
+{
+private:
+    unsigned char readings[(WindowSize + 7) / 8];
 
-    void setReading(T value) 
-    {
-        reading = value;
-    }
 };
 
 #endif
