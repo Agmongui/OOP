@@ -3,12 +3,14 @@
 
 #include <iostream>
 #include <cstddef>
+#include <type_traits>
 
-using namespace std;
-
-template <typename T, size_t WindowSize>
+template <typename T, std::size_t WindowSize>
 class SensorReadings
 {
+    // Разрешаем только арифметические типы
+    static_assert(std::is_arithmetic<T>::value, "Ошибка, нужно только арифм тип данных");
+
 private:
     T readings[WindowSize];
 
