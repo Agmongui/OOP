@@ -1,8 +1,8 @@
 #ifndef SENSORREADINGS_H
 #define SENSORREADINGS_H
 
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>// нужен для size_t
+#include <type_traits> // нужен для is_arithmetic<T>
 #include <iostream>
 
 template <typename T, std::size_t WindowSize>
@@ -12,8 +12,8 @@ class SensorReadings
     static_assert(WindowSize > 0, "WindowSize must be greater than zero");
 
 private:
-    T readings[WindowSize] = {};
-    static std::size_t totalSensorsActive;
+    T readings[WindowSize] = {}; // массив с фиксированным размером
+    static std::size_t totalSensorsActive; // считает созданные объекты
 
 public:
     SensorReadings()
@@ -34,7 +34,7 @@ public:
         totalSensorsActive--;
     }
 
-    T getReading(std::size_t index) const
+    T getReading(std::size_t index) const // дает показание номера index
     {
         return readings[index];
     }
@@ -50,7 +50,7 @@ public:
 
 
 template <std::size_t WindowSize>
-class SensorReadings<bool, WindowSize>
+class SensorReadings<bool, WindowSize> // частичная специализация для bool
 {
     static_assert(WindowSize > 0, "WindowSize must be greater than zero");
 
@@ -77,10 +77,10 @@ public:
         totalSensorsActive--;
     }
 
-    bool getReading(std::size_t index) const
+    bool getReading(std::size_t index) const // геттер бита
     {
-        unsigned char mask = 1 << (index % 8);
-        return (readings[index / 8] & mask) != 0;
+        unsigned char mask = 1 << (index % 8); // номер бита внутри байта
+        return (readings[index / 8] & mask) != 0; // номер байта, в котором лежит бит
     }
 
     static std::size_t getTotalSensorsActive()
@@ -92,30 +92,26 @@ public:
     friend void addReading(SensorReadings<bool, W>& sensor, bool value);
 };
 
-
 template <typename T, std::size_t WindowSize>
 std::size_t SensorReadings<T, WindowSize>::totalSensorsActive = 0;
 
 template <std::size_t WindowSize>
 std::size_t SensorReadings<bool, WindowSize>::totalSensorsActive = 0;
 
-
-// Добавление обычных показаний
 template <typename T, std::size_t WindowSize>
 void addReading(SensorReadings<T, WindowSize>& sensor, T value)
 {
     for (std::size_t i = 0; i < WindowSize - 1; i++)
         sensor.readings[i] = sensor.readings[i + 1];
 
-    sensor.readings[WindowSize - 1] = value;
+    sensor.readings[WindowSize - 1] = value; // в последнюю позицию кладем значение
 }
-
 
 // Добавление bool-показаний
 template <std::size_t WindowSize>
 void addReading(SensorReadings<bool, WindowSize>& sensor, bool value)
 {
-    for (std::size_t i = 0; i < WindowSize - 1; i++)
+    for (std::size_t i = 0; i < WindowSize - 1; i++) // цикл сдвига
     {
         bool nextValue = sensor.getReading(i + 1);
         unsigned char mask = 1 << (i % 8);
@@ -126,7 +122,7 @@ void addReading(SensorReadings<bool, WindowSize>& sensor, bool value)
             sensor.readings[i / 8] &= static_cast<unsigned char>(~mask);
     }
 
-    std::size_t lastIndex = WindowSize - 1;
+    std::size_t lastIndex = WindowSize - 1; // запись нового значение в последнюю позицию
     unsigned char mask = 1 << (lastIndex % 8);
 
     if (value)
@@ -135,8 +131,7 @@ void addReading(SensorReadings<bool, WindowSize>& sensor, bool value)
         sensor.readings[lastIndex / 8] &= static_cast<unsigned char>(~mask);
 }
 
-
-// Скользящее среднее
+// Среднее значение
 template <typename T, std::size_t WindowSize>
 double computeMovingAverage(const SensorReadings<T, WindowSize>& sensor)
 {
@@ -148,7 +143,6 @@ double computeMovingAverage(const SensorReadings<T, WindowSize>& sensor)
     return sum / WindowSize;
 }
 
-
 // Вывод обычных показаний
 template <typename T, std::size_t WindowSize>
 void printReadings(const SensorReadings<T, WindowSize>& sensor)
@@ -158,7 +152,6 @@ void printReadings(const SensorReadings<T, WindowSize>& sensor)
 
     std::cout << std::endl;
 }
-
 
 // Вывод bool-показаний
 template <std::size_t WindowSize>

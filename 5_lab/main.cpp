@@ -3,11 +3,16 @@
 #include <fstream>
 #include "SensorReadings.h"
 
+/**
+ * @brief Главная функция программы.
+ * @return 0 При успешном завершении программы.
+ * @return 1 Если файл не удалось открыть или возникла ошибка чтения.
+ */
 int main()
 {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
-
+    /** Поток для чтения данных из файла readings.txt. */
     std::ifstream file("readings.txt");
 
     if (!file.is_open())
@@ -16,17 +21,35 @@ int main()
         return 1;
     }
 
-    // Создаём датчики разных типов
+    /**
+     * @brief Создание массивов датчиков разных типов.
+     *
+     * floatSensors  - 3 датчика типа float.
+     * intSensors    - 2 датчика типа int.
+     * doubleSensors - 3 датчика типа double.
+     * boolSensors   - 2 датчика типа bool.
+     *
+     * Число 5 или 8 задаёт размер хранилища показаний
+     * одного объекта SensorReadings.
+     */
     SensorReadings<float, 5> floatSensors[3];
     SensorReadings<int, 5> intSensors[2];
     SensorReadings<double, 5> doubleSensors[3];
     SensorReadings<bool, 8> boolSensors[2];
-
+ 
     int floatCounts[3] = {5, 6, 8};
     int intCounts[2] = {5, 8};
     int doubleCounts[3] = {5, 6, 8};
 
-    // Читаем float
+    /**
+     * @brief Считывание показаний датчиков типа float.
+     *
+     * @details
+     * Для каждого датчика считывается количество значений,
+     * указанное в массиве floatCounts.
+     * Каждое считанное значение добавляется в объект датчика.
+     * После считывания выводятся показания и среднее значение.
+     */
     for (int i = 0; i < 3; i++)
     {
         std::cout << "Датчик float " << i + 1 << ": ";
@@ -40,7 +63,7 @@ int main()
                 std::cout << "\nОшибка чтения float!" << std::endl;
                 return 1;
             }
-
+            /** Добавление считанного значения в датчик. */
             addReading(floatSensors[i], value);
         }
 
@@ -49,7 +72,14 @@ int main()
         std::cout << std::endl;
     }
 
-    // Читаем int
+    /**
+     * @brief Считывание показаний датчиков типа int.
+     *
+     * @details
+     * Считывает целочисленные значения из файла,
+     * добавляет их в соответствующие датчики,
+     * выводит показания и вычисляет среднее значение.
+     */
     for (int i = 0; i < 2; i++)
     {
         std::cout << "Датчик int " << i + 1 << ": ";
@@ -72,7 +102,13 @@ int main()
         std::cout << std::endl;
     }
 
-    // Читаем double
+    /**
+     * @brief Считывание показаний датчиков типа double.
+     *
+     * @details
+     * Считывает значения с плавающей точкой двойной точности,
+     * добавляет их в датчики и вычисляет скользящее среднее.
+     */
     for (int i = 0; i < 3; i++)
     {
         std::cout << "Датчик double " << i + 1 << ": ";
@@ -95,7 +131,15 @@ int main()
         std::cout << std::endl;
     }
 
-    // Читаем bool
+    /**
+     * @brief Считывание показаний датчиков типа bool.
+     *
+     * @details
+     * Считываются восемь значений для каждого датчика.
+     * В файле логические значения представлены числами 0 и 1.
+     * Если считанное значение не равно 0 или 1,
+     * программа завершает работу с ошибкой.
+     */
     for (int i = 0; i < 2; i++)
     {
         std::cout << "Датчик bool " << i + 1 << ": ";
@@ -119,7 +163,14 @@ int main()
 
     file.close();
 
-    // Выводим количество активных объектов
+    /**
+     * @brief Вывод количества активных датчиков.
+     *
+     * @details
+     * Статический метод getTotalSensorsActive()
+     * возвращает количество активных объектов
+     * соответствующей специализации шаблонного класса.
+     */
     std::cout << "Количество float-датчиков: " << SensorReadings<float, 5>::getTotalSensorsActive() << std::endl;
     std::cout << "Количество int-датчиков: " << SensorReadings<int, 5>::getTotalSensorsActive() << std::endl;
     std::cout << "Количество double-датчиков: " << SensorReadings<double, 5>::getTotalSensorsActive() << std::endl;
