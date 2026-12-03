@@ -12,7 +12,7 @@ int main()
 {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
-    /** Поток для чтения данных из файла readings.txt. */
+
     std::ifstream file("readings.txt");
 
     if (!file.is_open())
@@ -21,34 +21,17 @@ int main()
         return 1;
     }
 
-    /**
-     * @brief Создание массивов датчиков разных типов.
-     *
-     * floatSensors  - 3 датчика типа float.
-     * intSensors    - 2 датчика типа int.
-     * doubleSensors - 3 датчика типа double.
-     * boolSensors   - 2 датчика типа bool.
-     *
-     * Число 5 или 8 задаёт размер хранилища показаний
-     * одного объекта SensorReadings.
-     */
     SensorReadings<float, 5> floatSensors[3];
     SensorReadings<int, 5> intSensors[2];
     SensorReadings<double, 5> doubleSensors[3];
     SensorReadings<bool, 8> boolSensors[2];
- 
+
     int floatCounts[3] = {5, 6, 8};
     int intCounts[2] = {5, 8};
     int doubleCounts[3] = {5, 6, 8};
 
     /**
      * @brief Считывание показаний датчиков типа float.
-     *
-     * @details
-     * Для каждого датчика считывается количество значений,
-     * указанное в массиве floatCounts.
-     * Каждое считанное значение добавляется в объект датчика.
-     * После считывания выводятся показания и среднее значение.
      */
     for (int i = 0; i < 3; i++)
     {
@@ -63,22 +46,20 @@ int main()
                 std::cout << "\nОшибка чтения float!" << std::endl;
                 return 1;
             }
-            /** Добавление считанного значения в датчик. */
+
             addReading(floatSensors[i], value);
         }
 
+        addReading(floatSensors[i], 20.0f);
+
         printReadings(floatSensors[i]);
         std::cout << "Среднее значение: " << computeMovingAverage(floatSensors[i]) << std::endl;
+        std::cout << "Максимум: " << getMaxReading(floatSensors[i]) << std::endl;
         std::cout << std::endl;
     }
 
     /**
      * @brief Считывание показаний датчиков типа int.
-     *
-     * @details
-     * Считывает целочисленные значения из файла,
-     * добавляет их в соответствующие датчики,
-     * выводит показания и вычисляет среднее значение.
      */
     for (int i = 0; i < 2; i++)
     {
@@ -97,17 +78,16 @@ int main()
             addReading(intSensors[i], value);
         }
 
+        addReading(intSensors[i], 70);
+
         printReadings(intSensors[i]);
         std::cout << "Среднее значение: " << computeMovingAverage(intSensors[i]) << std::endl;
+        std::cout << "Максимум: " << getMaxReading(intSensors[i]) << std::endl;
         std::cout << std::endl;
     }
 
     /**
      * @brief Считывание показаний датчиков типа double.
-     *
-     * @details
-     * Считывает значения с плавающей точкой двойной точности,
-     * добавляет их в датчики и вычисляет скользящее среднее.
      */
     for (int i = 0; i < 3; i++)
     {
@@ -126,19 +106,16 @@ int main()
             addReading(doubleSensors[i], value);
         }
 
+        addReading(doubleSensors[i], 70.0);
+
         printReadings(doubleSensors[i]);
         std::cout << "Среднее значение: " << computeMovingAverage(doubleSensors[i]) << std::endl;
+        std::cout << "Максимум: " << getMaxReading(doubleSensors[i]) << std::endl;
         std::cout << std::endl;
     }
 
     /**
      * @brief Считывание показаний датчиков типа bool.
-     *
-     * @details
-     * Считываются восемь значений для каждого датчика.
-     * В файле логические значения представлены числами 0 и 1.
-     * Если считанное значение не равно 0 или 1,
-     * программа завершает работу с ошибкой.
      */
     for (int i = 0; i < 2; i++)
     {
@@ -157,20 +134,64 @@ int main()
             addReading(boolSensors[i], value == 1);
         }
 
+        addReading(boolSensors[i], true);
+
         printReadings(boolSensors[i]);
+        std::cout << "Максимум: " << (getMaxReading(boolSensors[i]) ? "true" : "false") << std::endl;
         std::cout << std::endl;
     }
 
     file.close();
 
-    /**
-     * @brief Вывод количества активных датчиков.
-     *
-     * @details
-     * Статический метод getTotalSensorsActive()
-     * возвращает количество активных объектов
-     * соответствующей специализации шаблонного класса.
-     */
+    // макс по типам
+
+    float maxFloat = getMaxReading(floatSensors[0]);
+    for (int i = 1; i < 3; i++)
+    {
+        float m = getMaxReading(floatSensors[i]);
+        if (m > maxFloat) maxFloat = m;
+    }
+    std::cout << "Максимум среди всех float-датчиков: " << maxFloat << std::endl;
+
+    int maxInt = getMaxReading(intSensors[0]);
+    for (int i = 1; i < 2; i++)
+    {
+        int m = getMaxReading(intSensors[i]);
+        if (m > maxInt) maxInt = m;
+    }
+    std::cout << "Максимум среди всех int-датчиков: " << maxInt << std::endl;
+
+    double maxDouble = getMaxReading(doubleSensors[0]);
+    for (int i = 1; i < 3; i++)
+    {
+        double m = getMaxReading(doubleSensors[i]);
+        if (m > maxDouble) maxDouble = m;
+    }
+    std::cout << "Максимум среди всех double-датчиков: " << maxDouble << std::endl;
+
+    bool maxBool = getMaxReading(boolSensors[0]);
+    for (int i = 1; i < 2; i++)
+    {
+        bool m = getMaxReading(boolSensors[i]);
+        if (m > maxBool) maxBool = m;
+    }
+    std::cout << "Максимум среди всех bool-датчиков: " << (maxBool ? "true" : "false") << std::endl;
+
+    // общий максимум
+
+    double globalMax = static_cast<double>(maxFloat);
+
+    if (static_cast<double>(maxInt) > globalMax)
+        globalMax = static_cast<double>(maxInt);
+
+    if (maxDouble > globalMax)
+        globalMax = maxDouble;
+
+    if (static_cast<double>(maxBool) > globalMax)
+        globalMax = static_cast<double>(maxBool);
+
+    std::cout << "Максимум среди ВСЕХ датчиков всех типов: " << globalMax << std::endl;
+
     std::cout << "Количество float-датчиков: " << SensorReadings<float, 5>::getTotalSensorsActive() << std::endl;
     std::cout << "Количество int-датчиков: " << SensorReadings<int, 5>::getTotalSensorsActive() << std::endl;
     std::cout << "Количество double-датчиков: " << SensorReadings<double, 5>::getTotalSensorsActive() << std::endl;
